@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f4c4c">
+<title>Inventaris Lab Biologi</title>
+<style>
+  :root{
+    --teal:#0f4c4c; --teal2:#146666; --teal-muda:#e4efec; --kuning:#f4b942;
+    --bg:#eef4f3; --kartu:#fff; --teks:#17312f; --redup:#5c7370;
+    --garis:#d7e4e1; --merah:#b3382e; --hijau:#1e7d46; --oranye:#b96a00;
+  }
+  *{box-sizing:border-box; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+  body{margin:0; background:var(--bg); color:var(--teks); min-height:100vh;}
+  button{cursor:pointer; border:none; border-radius:12px; font-size:16px; font-weight:600; padding:13px 16px;}
+  button:disabled{opacity:.55; cursor:wait;}
+  .utama{background:var(--teal); color:#fff; width:100%;}
+  .utama:hover{background:var(--teal2);}
+  .kedua{background:var(--teal-muda); color:var(--teal);}
+  .bahaya{background:#fbe9e7; color:var(--merah);}
+  .kecil{padding:9px 12px; font-size:14px; border-radius:10px;}
+  input,select,textarea{width:100%; padding:12px; font-size:16px; border:1px solid var(--garis);
+    border-radius:10px; background:#fbfdfd; color:var(--teks);}
+  label{display:block; font-size:13px; font-weight:600; margin:14px 0 6px;}
+  label .wajib{color:var(--merah);}
+  .dua{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .tersembunyi{display:none !important;}
+
+  /* Login */
+  #layarLogin{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;
+    background:linear-gradient(160deg,var(--teal),var(--teal2));}
+  .kotakLogin{background:#fff; border-radius:20px; padding:30px 24px; width:100%; max-width:380px;
+    box-shadow:0 12px 40px rgba(0,0,0,.25); text-align:center;}
+  .kotakLogin .ikon{font-size:44px;}
+  .kotakLogin h1{margin:8px 0 4px; font-size:24px; color:var(--teal);}
+  .kotakLogin p{margin:0 0 18px; color:var(--redup); font-size:14px;}
+  #inputPin{text-align:center; font-size:26px; letter-spacing:8px; padding:14px;}
+  .galat{color:var(--merah); font-size:14px; font-weight:600; min-height:20px; margin:10px 0;}
+
+  /* Kerangka aplikasi */
+  header{background:linear-gradient(135deg,var(--teal),var(--teal2)); color:#fff;
+    padding:16px 18px; display:flex; align-items:center; gap:12px; position:sticky; top:0; z-index:5;}
+  header h1{margin:0; font-size:19px; flex:1;}
+  header .sub{font-size:12px; opacity:.85;}
+  #btnKeluar{background:rgba(255,255,255,.16); color:#fff; padding:8px 12px; font-size:14px;}
+  main{max-width:640px; margin:0 auto; padding:18px 14px 90px;}
+  .kartu{background:var(--kartu); border:1px solid var(--garis); border-radius:16px;
+    padding:18px; margin-bottom:14px; box-shadow:0 4px 18px rgba(15,76,76,.06);}
+  .kartu h2{margin:0 0 6px; font-size:19px; color:var(--teal);}
+  .kartu p{color:var(--redup); font-size:14px; line-height:1.55;}
+  .statistik{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:14px 0;}
+  .stat{background:var(--teal-muda); border-radius:12px; padding:12px 8px; text-align:center;}
+  .stat .angka{font-size:24px; font-weight:800; color:var(--teal);}
+  .stat .nama{font-size:12px; color:var(--redup);}
+  .menu{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .menu button{background:#fff; border:1px solid var(--garis); color:var(--teks);
+    padding:20px 12px; font-size:16px; display:flex; flex-direction:column; gap:8px; align-items:center;}
+  .menu .ikon{font-size:30px;}
+  .menu small{color:var(--redup); font-weight:400; font-size:12px;}
+  .btnKembali{background:none; color:var(--teal); padding:6px 0; font-size:15px;}
+
+  /* Daftar barang */
+  .barang{display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--garis); cursor:pointer; align-items:center;}
+  .barang:last-child{border-bottom:none;}
+  .barang .info{flex:1; min-width:0;}
+  .barang .nama{font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .barang .meta{font-size:13px; color:var(--redup);}
+  .lencana{display:inline-block; padding:2px 9px; border-radius:99px; font-size:12px; font-weight:700;}
+  .baik{background:#e2f2e7; color:var(--hijau);}
+  .rusak{background:#fbe9e7; color:var(--merah);}
+  .perbaikan{background:#fdf0dc; color:var(--oranye);}
+  .hilang{background:#eceff1; color:#455a64;}
+
+  /* Form & foto */
+  #pratinjauFoto{width:100%; max-height:260px; object-fit:contain; border-radius:12px;
+    border:1px solid var(--garis); margin-top:10px; background:#f7faf9;}
+  .barisTombol{display:grid; gap:10px; margin-top:18px;}
+  .barisTombol.duo{grid-template-columns:1fr 1fr;}
+  #areaScan{border-radius:14px; overflow:hidden; margin-top:12px; background:#000;}
+  #areaScan video{width:100% !important;}
+  .kodeBesar{font-size:26px; font-weight:800; color:var(--teal); letter-spacing:.5px;}
+
+  /* Progres cek */
+  .progresLuar{background:var(--teal-muda); border-radius:99px; height:16px; overflow:hidden; margin:10px 0;}
+  .progresDalam{background:var(--teal2); height:100%; width:0; transition:width .3s;}
+  .hasilCek{display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:14px;}
+
+  /* Modal & toast */
+  .overlay{position:fixed; inset:0; background:rgba(10,35,33,.55); display:none;
+    align-items:flex-end; justify-content:center; z-index:20;}
+  .overlay.buka{display:flex;}
+  .modal{background:#fff; width:100%; max-width:560px; max-height:92vh; overflow:auto;
+    border-radius:20px 20px 0 0; padding:22px 20px 26px;}
+  @media(min-width:640px){ .overlay{align-items:center;} .modal{border-radius:20px;} }
+  .modal h2{margin:0 0 4px; font-size:20px; color:var(--teal);}
+  .modal .sub{margin:0 0 8px; color:var(--redup); font-size:14px;}
+  .ringkasan{margin-top:16px; background:#eef6f4; border:1px solid var(--garis);
+    border-radius:12px; padding:14px; font-size:14px; line-height:1.65;}
+  #toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(80px);
+    background:var(--teks); color:#fff; padding:13px 20px; border-radius:12px; font-size:15px;
+    z-index:50; transition:transform .25s; max-width:92vw; text-align:center; box-shadow:0 8px 30px rgba(0,0,0,.3);}
+  #toast.tampil{transform:translateX(-50%) translateY(0);}
+  #toast.salah{background:var(--merah);}
+  #memuat{position:fixed; inset:0; background:rgba(238,244,243,.75); display:none;
+    align-items:center; justify-content:center; z-index:40; font-weight:700; color:var(--teal); font-size:17px;}
+  #memuat.tampil{display:flex;}
+  .detailFoto{width:100%; max-height:320px; object-fit:contain; border-radius:14px; background:#f7faf9;}
+  .tabelDetail{width:100%; border-collapse:collapse; margin-top:14px; font-size:15px;}
+  .tabelDetail td{padding:8px 4px; border-bottom:1px solid var(--garis); vertical-align:top;}
+  .tabelDetail td:first-child{color:var(--redup); width:42%; font-size:13px; font-weight:600;}
+</style>
+</head>
+<body>
+
+<!-- ===== Layar login ===== -->
+<div id="layarLogin">
+  <div class="kotakLogin">
+    <div class="ikon">🧪</div>
+    <h1>Inventaris Lab Biologi</h1>
+    <p>Masukkan PIN untuk masuk</p>
+    <input id="inputPin" type="password" inputmode="numeric" autocomplete="current-password"
+           placeholder="••••••" maxlength="32">
+    <div class="galat" id="galatLogin"></div>
+    <button class="utama" id="btnLogin">Masuk</button>
+  </div>
+</div>
+
+<!-- ===== Aplikasi ===== -->
+<div id="aplikasi" class="tersembunyi">
+  <header>
+    <div style="flex:1">
+      <h1>🧪 Inventaris Lab Biologi</h1>
+      <div class="sub" id="subHeader">Memuat data…</div>
+    </div>
+    <button id="btnKeluar">Keluar</button>
+  </header>
+  <main>
+
+    <!-- Dashboard -->
+    <section id="viewDashboard">
+      <div class="kartu">
+        <h2>Ringkasan</h2>
+        <div class="statistik">
+          <div class="stat"><div class="angka" id="statTotal">–</div><div class="nama">Total barang</div></div>
+          <div class="stat"><div class="angka" id="statBaik">–</div><div class="nama">Kondisi baik</div></div>
+          <div class="stat"><div class="angka" id="statBermasalah">–</div><div class="nama">Rusak / perbaikan</div></div>
+          <div class="stat"><div class="angka" id="statHilang">–</div><div class="nama">Tidak ditemukan</div></div>
+          <div class="stat"><div class="angka" id="statLabel">–</div><div class="nama">Label belum terinput</div></div>
+          <div class="stat"><div class="angka" id="statKode" style="font-size:17px;padding-top:5px">–</div><div class="nama">Kode berikutnya</div></div>
+        </div>
+      </div>
+      <div class="menu">
+        <button data-ke="viewInput"><span class="ikon">➕</span>Input Barang<small>Scan QR, isi data, foto</small></button>
+        <button data-ke="viewDaftar"><span class="ikon">☰</span>Daftar Barang<small>Cari &amp; filter</small></button>
+        <button data-ke="viewCek"><span class="ikon">✓</span>Cek Barang<small>Sesi cek per lokasi</small></button>
+        <button id="btnMenuGenerate"><span class="ikon">▦</span>Generate QR<small>Cetak stiker PDF</small></button>
+        <button data-ke="viewExport"><span class="ikon">⬇</span>Export Excel<small>Dengan foto kecil</small></button>
+        <button data-ke="viewKelola"><span class="ikon">⚙</span>Kelola<small>Kategori, lokasi, label</small></button>
+      </div>
+    </section>
+
+    <!-- Input barang -->
+    <section id="viewInput" class="tersembunyi">
+      <button class="btnKembali" data-ke="viewDashboard">← Kembali</button>
+      <div class="kartu">
+        <h2 id="judulInput">Input Barang</h2>
+        <p>Scan QR pada stiker, atau ketik kodenya. Contoh: LABBio-0001</p>
+        <div class="dua">
+          <button class="utama" id="btnScanInput">📷 Scan QR</button>
+          <button class="kedua" id="btnBerhentiScanInput" disabled>Berhenti</button>
+        </div>
+        <div id="areaScanInput"></div>
+        <label for="inputKode">Kode inventaris <span class="wajib">*</span></label>
+        <div class="dua" style="grid-template-columns:2fr 1fr">
+          <input id="inputKode" type="text" placeholder="LABBio-0001" autocomplete="off">
+          <button class="kedua" id="btnCekKode">Cek Kode</button>
+        </div>
+        <div class="ringkasan tersembunyi" id="infoKode"></div>
+      </div>
+
+      <form class="kartu tersembunyi" id="formBarang">
+        <h2>Data Barang</h2>
+        <div class="kodeBesar" id="kodeForm"></div>
+        <button type="button" class="kedua kecil" id="btnSamaSebelumnya" style="margin-top:10px">
+          ⧉ Sama seperti sebelumnya</button>
+
+        <label for="fNama">Nama barang <span class="wajib">*</span></label>
+        <input id="fNama" type="text" placeholder="Mis. Mikroskop binokuler" required>
+
+        <label for="fKategori">Kategori <span class="wajib">*</span></label>
+        <select id="fKategori" required></select>
+
+        <div class="dua">
+          <div>
+            <label for="fJumlah">Jumlah <span class="wajib">*</span></label>
+            <input id="fJumlah" type="number" min="0" step="any" value="1" required>
+          </div>
+          <div>
+            <label for="fSatuan">Satuan</label>
+            <select id="fSatuan">
+              <option>unit</option><option>pcs</option><option>kotak</option>
+              <option>botol</option><option>set</option><option>pak</option>
+              <option>lembar</option><option>pasang</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="fLokasi">Lokasi <span class="wajib">*</span></label>
+        <select id="fLokasi" required></select>
+
+        <label for="fKondisi">Kondisi <span class="wajib">*</span></label>
+        <select id="fKondisi">
+          <option>Baik</option><option>Rusak</option><option>Perlu perbaikan</option>
+        </select>
+
+        <label for="fFoto">Foto barang <span class="wajib" id="tandaFotoWajib">*</span></label>
+        <input id="fFoto" type="file" accept="image/*" capture="environment">
+        <img id="pratinjauFoto" class="tersembunyi" alt="Pratinjau foto barang">
+
+        <div class="dua">
+          <div>
+            <label for="fMerek">Merek / model</label>
+            <input id="fMerek" type="text">
+          </div>
+          <div>
+            <label for="fSeriPabrik">Nomor seri pabrik</label>
+            <input id="fSeriPabrik" type="text">
+          </div>
+        </div>
+
+        <label for="fKedaluwarsa">Tanggal kedaluwarsa <span id="catatanKedaluwarsa" style="color:var(--redup);font-weight:400">(wajib untuk bahan kimia)</span></label>
+        <input id="fKedaluwarsa" type="date">
+
+        <label for="fKeterangan">Keterangan</label>
+        <textarea id="fKeterangan" rows="2"></textarea>
+
+        <div class="barisTombol duo">
+          <button type="submit" class="utama" id="btnSimpanScan">Simpan &amp; Scan Berikutnya</button>
+          <button type="button" class="kedua" id="btnSimpanKembali">Simpan &amp; Kembali</button>
+        </div>
+        <button type="button" class="bahaya tersembunyi" id="btnHapusBarang" style="width:100%;margin-top:10px">Hapus Barang Ini</button>
+      </form>
+    </section>
+
+    <!-- Daftar barang -->
+    <section id="viewDaftar" class="tersembunyi">
+      <button class="btnKembali" data-ke="viewDashboard">← Kembali</button>
+      <div class="kartu">
+        <h2>Daftar Barang</h2>
+        <label for="cariBarang">Cari nama atau kode</label>
+        <input id="cariBarang" type="search" placeholder="Mis. mikroskop / LABBio-0007">
+        <div class="dua">
+          <div><label for="filterKategori">Kategori</label><select id="filterKategori"></select></div>
+          <div><label for="filterLokasi">Lokasi</label><select id="filterLokasi"></select></div>
+        </div>
+        <div class="dua">
+          <div><label for="filterKondisi">Kondisi</label>
+            <select id="filterKondisi">
+              <option value="">Semua kondisi</option><option>Baik</option>
+              <option>Rusak</option><option>Perlu perbaikan</option>
+            </select></div>
+          <div><label for="filterStatus">Status</label>
+            <select id="filterStatus">
+              <option value="">Semua status</option><option>Ada</option>
+              <option>Tidak ditemukan</option><option>Dipinjam</option><option>Diperbaiki</option>
+            </select></div>
+        </div>
+        <p id="infoDaftar" style="margin-top:14px"></p>
+        <div id="daftarBarang"></div>
+        <button class="kedua tersembunyi" id="btnMuatLagi" style="width:100%;margin-top:14px">Muat Lagi</button>
+      </div>
+    </section>
+
+    <!-- Cek barang -->
+    <section id="viewCek" class="tersembunyi">
+      <button class="btnKembali" data-ke="viewDashboard">← Kembali</button>
+      <div class="kartu" id="kartuMulaiCek">
+        <h2>Cek Barang</h2>
+        <p>Pilih cakupan, lalu scan barang satu per satu dan tandai kondisinya.
+           Barang yang belum dicek tidak otomatis dianggap hilang.</p>
+        <label for="cekLokasi">Cakupan lokasi</label>
+        <select id="cekLokasi"></select>
+        <div class="barisTombol">
+          <button class="utama" id="btnMulaiCek">Mulai Sesi Cek</button>
+        </div>
+      </div>
+
+      <div class="kartu tersembunyi" id="kartuSesiCek">
+        <h2 id="judulSesiCek">Sesi Cek</h2>
+        <div id="infoProgresCek"></div>
+        <div class="progresLuar"><div class="progresDalam" id="progresCek"></div></div>
+        <div class="dua">
+          <button class="utama" id="btnScanCek">📷 Scan QR</button>
+          <button class="kedua" id="btnBerhentiScanCek" disabled>Berhenti</button>
+        </div>
+        <div id="areaScanCek"></div>
+        <label for="cekKodeManual">Atau ketik kode / cari nama</label>
+        <input id="cekKodeManual" type="search" placeholder="LABBio-0007 atau nama barang">
+        <div id="hasilCariCek"></div>
+
+        <div id="panelHasilCek" class="tersembunyi">
+          <div class="ringkasan" id="infoBarangCek"></div>
+          <div class="hasilCek">
+            <button class="utama" data-hasil="Baik">✓ Baik</button>
+            <button class="bahaya" data-hasil="Rusak">✕ Rusak</button>
+            <button class="kedua" data-hasil="Perlu perbaikan">⚠ Perlu Perbaikan</button>
+            <button class="kedua" data-hasil="Tidak ditemukan">? Tidak Ditemukan</button>
+          </div>
+        </div>
+
+        <h3 style="margin:20px 0 6px;color:var(--teal)">Belum dicek</h3>
+        <div id="daftarBelumCek"></div>
+        <div class="barisTombol">
+          <button class="kedua" id="btnSelesaiCek">Selesai Cek &amp; Lihat Ringkasan</button>
+        </div>
+        <div class="ringkasan tersembunyi" id="ringkasanCek"></div>
+      </div>
+    </section>
+
+    <!-- Export -->
+    <section id="viewExport" class="tersembunyi">
+      <button class="btnKembali" data-ke="viewDashboard">← Kembali</button>
+      <div class="kartu">
+        <h2>Export Excel</h2>
+        <p>File .xlsx berisi data barang dan foto kecil di dalam sel.
+           Untuk 1.000 barang prosesnya bisa beberapa menit; export per kategori/lokasi lebih cepat.</p>
+        <label for="exportKategori">Kategori</label>
+        <select id="exportKategori"></select>
+        <label for="exportLokasi">Lokasi</label>
+        <select id="exportLokasi"></select>
+        <label style="display:flex;gap:10px;align-items:center;font-size:15px">
+          <input type="checkbox" id="exportFoto" checked style="width:auto"> Sertakan foto kecil
+        </label>
+        <div class="ringkasan tersembunyi" id="infoExport"></div>
+        <div class="barisTombol">
+          <button class="utama" id="btnExport">Buat &amp; Unduh Excel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kelola -->
+    <section id="viewKelola" class="tersembunyi">
+      <button class="btnKembali" data-ke="viewDashboard">← Kembali</button>
+      <div class="kartu">
+        <h2>Tambah Kategori</h2>
+        <label for="kategoriBaru">Nama kategori baru</label>
+        <input id="kategoriBaru" type="text" placeholder="Mis. Kultur Jaringan">
+        <div class="barisTombol"><button class="utama" id="btnTambahKategori">Tambah Kategori</button></div>
+        <p id="daftarKategoriKelola"></p>
+      </div>
+      <div class="kartu">
+        <h2>Tambah Lokasi</h2>
+        <div class="dua">
+          <div><label for="lokasiLemari">Lemari / tempat</label>
+            <input id="lokasiLemari" type="text" placeholder="Lemari 3"></div>
+          <div><label for="lokasiRak">Rak</label>
+            <input id="lokasiRak" type="text" placeholder="Rak 2"></div>
+        </div>
+        <div class="barisTombol"><button class="utama" id="btnTambahLokasi">Tambah Lokasi</button></div>
+        <p id="daftarLokasiKelola"></p>
+      </div>
+      <div class="kartu">
+        <h2>Riwayat Generate Label</h2>
+        <p>Rentang label yang pernah dicetak. PDF yang hilang bisa diunduh ulang dari sini
+           tanpa membuat kode baru.</p>
+        <div id="daftarRentangLabel"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== Modal Generate QR ===== -->
+<div class="overlay" id="overlayGenerate">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2>Generate QR</h2>
+    <p class="sub">Mau generate berapa banyak?</p>
+    <div class="dua">
+      <div>
+        <label for="genJumlah">Jumlah QR</label>
+        <input id="genJumlah" type="number" min="1" max="1000" value="100">
+      </div>
+      <div>
+        <label for="genUkuran">Ukuran label</label>
+        <select id="genUkuran">
+          <option value="40x30" selected>4 × 3 cm</option>
+          <option value="30x20">3 × 2 cm</option>
+          <option value="50x30">5 × 3 cm</option>
+        </select>
+      </div>
+    </div>
+    <div class="ringkasan" id="ringkasanGenerate"></div>
+    <div class="barisTombol duo">
+      <button class="kedua" id="btnBatalGenerate">Batal</button>
+      <button class="utama" id="btnBuatPdf">Buat &amp; Unduh PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal detail barang ===== -->
+<div class="overlay" id="overlayDetail">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 id="detailNama">Detail Barang</h2>
+    <p class="sub kodeBesar" id="detailKode"></p>
+    <img class="detailFoto tersembunyi" id="detailFoto" alt="Foto barang">
+    <table class="tabelDetail" id="detailTabel"></table>
+    <div class="barisTombol duo">
+      <button class="kedua" id="btnTutupDetail">Tutup</button>
+      <button class="utama" id="btnEditDetail">Edit Barang</button>
+    </div>
+    <button class="kedua" id="btnCetakUlang" style="width:100%;margin-top:10px">▦ Cetak Ulang Label Ini</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="memuat">Memuat…</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script>
+'use strict';
+/* ================= Konfigurasi ================= */
+var API_URL = 'https://script.google.com/macros/s/AKfycbzx6w7KmNUk9Wm3n_l9YMHAjDX3vTm8Z1QIHUuPmQszxSaIJTVo7dy9XnNs0OcH7_sipQ/exec';
+var AWALAN = 'LABBio';
+
+/* ================= State ================= */
+var state = {
+  token: sessionStorage.getItem('labbio_token') || '',
+  kategori: [], lokasi: [], statistik: null,
+  kodeAktif: '', modeEdit: false, fotoBase64: '', fotoMime: '',
+  requestId: '', daftarOffset: 0, daftarTotal: 0,
+  sesiCek: null, kodeCekAktif: '', detailAktif: null,
+  scanner: null, scannerArea: ''
+};
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function toast(pesan, salah) {
+  var t = $('toast');
+  t.textContent = pesan;
+  t.className = 'tampil' + (salah ? ' salah' : '');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function () { t.className = ''; }, 3400);
+}
+function memuat(tampil, teks) {
+  $('memuat').textContent = teks || 'Memuat…';
+  $('memuat').className = tampil ? 'tampil' : '';
+}
+function formatKode(nomor) { return AWALAN + '-' + String(nomor).padStart(4, '0'); }
+function normalisasiKode(input) {
+  var m = String(input || '').trim().match(/^(?:labbio[-\s]?)?(\d{1,4})$/i);
+  if (!m) return '';
+  var n = parseInt(m[1], 10);
+  return (n >= 1 && n <= 9999) ? formatKode(n) : '';
+}
+function tanggalTampil(iso) {
+  if (!iso) return '—';
+  var d = new Date(iso);
+  if (isNaN(d)) return String(iso);
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/* ================= API ================= */
+function api(action, data) {
+  return fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: action, token: state.token, data: data || {} })
+  }).then(function (res) {
+    if (!res.ok) throw new Error('Server menjawab ' + res.status);
+    return res.json();
+  }).then(function (json) {
+    if (!json.ok) {
+      var e = new Error(json.error || 'Terjadi kesalahan');
+      e.code = json.code;
+      if (json.code === 'SESI_BERAKHIR') keluar(true);
+      throw e;
+    }
+    return json.data;
+  }).catch(function (e) {
+    if (e instanceof TypeError) throw new Error('Tidak bisa menghubungi server. Periksa koneksi internet.');
+    throw e;
+  });
+}
+
+/* ================= Login ================= */
+function keluar(sesiBerakhir) {
+  state.token = '';
+  sessionStorage.removeItem('labbio_token');
+  berhentiScan();
+  $('aplikasi').classList.add('tersembunyi');
+  $('layarLogin').classList.remove('tersembunyi');
+  if (sesiBerakhir) $('galatLogin').textContent = 'Sesi berakhir. Masukkan PIN lagi.';
+}
+function login() {
+  var pin = $('inputPin').value.trim();
+  if (!pin) { $('galatLogin').textContent = 'PIN belum diisi.'; return; }
+  $('btnLogin').disabled = true;
+  $('galatLogin').textContent = '';
+  api('login', { pin: pin }).then(function (data) {
+    state.token = data.token;
+    sessionStorage.setItem('labbio_token', data.token);
+    $('inputPin').value = '';
+    masukAplikasi();
+  }).catch(function (e) {
+    $('galatLogin').textContent = e.message;
+  }).finally(function () { $('btnLogin').disabled = false; });
+}
+function masukAplikasi() {
+  $('layarLogin').classList.add('tersembunyi');
+  $('aplikasi').classList.remove('tersembunyi');
+  tampilView('viewDashboard');
+  muatBootstrap();
+}
+function muatBootstrap() {
+  memuat(true);
+  return api('bootstrap').then(function (data) {
+    state.kategori = data.kategori;
+    state.lokasi = data.lokasi;
+    state.statistik = data.statistik;
+    isiSemuaDropdown();
+    gambarStatistik();
+    $('subHeader').textContent = data.statistik.totalBarang + ' barang terdata';
+  }).catch(function (e) {
+    toast(e.message, true);
+  }).finally(function () { memuat(false); });
+}
+function gambarStatistik() {
+  var s = state.statistik;
+  if (!s) return;
+  $('statTotal').textContent = s.totalBarang;
+  $('statBaik').textContent = s.baik;
+  $('statBermasalah').textContent = s.rusak + s.perluPerbaikan;
+  $('statHilang').textContent = s.tidakDitemukan;
+  $('statLabel').textContent = s.labelBelumTerinput;
+  $('statKode').textContent = s.kodeBerikutnya;
+}
+function opsiDropdown(select, items, nilai, label, opsiKosong) {
+  var sekarang = select.value;
+  select.innerHTML = '';
+  if (opsiKosong) {
+    var o = document.createElement('option');
+    o.value = ''; o.textContent = opsiKosong;
+    select.appendChild(o);
+  }
+  items.forEach(function (item) {
+    var opt = document.createElement('option');
+    opt.value = item[nilai];
+    opt.textContent = item[label];
+    select.appendChild(opt);
+  });
+  if (sekarang) select.value = sekarang;
+}
+function isiSemuaDropdown() {
+  opsiDropdown($('fKategori'), state.kategori, 'kategori_id', 'nama_kategori');
+  opsiDropdown($('fLokasi'), state.lokasi, 'lokasi_id', 'nama_tampil');
+  opsiDropdown($('filterKategori'), state.kategori, 'kategori_id', 'nama_kategori', 'Semua kategori');
+  opsiDropdown($('filterLokasi'), state.lokasi, 'lokasi_id', 'nama_tampil', 'Semua lokasi');
+  opsiDropdown($('exportKategori'), state.kategori, 'kategori_id', 'nama_kategori', 'Semua kategori');
+  opsiDropdown($('exportLokasi'), state.lokasi, 'lokasi_id', 'nama_tampil', 'Semua lokasi');
+  opsiDropdown($('cekLokasi'), state.lokasi, 'lokasi_id', 'nama_tampil', 'Semua lokasi');
+  $('daftarKategoriKelola').textContent = 'Kategori sekarang: ' +
+    state.kategori.map(function (k) { return k.nama_kategori; }).join(', ');
+  $('daftarLokasiKelola').textContent = 'Lokasi sekarang: ' +
+    state.lokasi.map(function (l) { return l.nama_tampil; }).join(', ');
+}
+
+/* ================= Navigasi ================= */
+function tampilView(id) {
+  ['viewDashboard', 'viewInput', 'viewDaftar', 'viewCek', 'viewExport', 'viewKelola']
+    .forEach(function (v) { $(v).classList.toggle('tersembunyi', v !== id); });
+  berhentiScan();
+  window.scrollTo(0, 0);
+  if (id === 'viewDashboard') muatBootstrap();
+  if (id === 'viewDaftar') muatDaftar(true);
+  if (id === 'viewKelola') muatRentangLabel();
+}
+
+/* ================= Scanner QR ================= */
+function mulaiScan(areaId, tombolBerhentiId, saatTerbaca) {
+  if (typeof Html5Qrcode === 'undefined') {
+    toast('Library scan belum termuat. Ketik kodenya manual saja.', true);
+    return;
+  }
+  berhentiScan().then(function () {
+    state.scanner = new Html5Qrcode(areaId);
+    state.scannerArea = areaId;
+    $(tombolBerhentiId).disabled = false;
+    return state.scanner.start(
+      { facingMode: 'environment' },
+      { fps: 10, qrbox: { width: 240, height: 240 } },
+      function (teks) {
+        berhentiScan();
+        saatTerbaca(teks);
+      },
+      function () { /* frame belum terbaca, abaikan */ }
+    );
+  }).catch(function () {
+    toast('Kamera tidak bisa dibuka. Izinkan akses kamera, atau ketik kode manual.', true);
+    $(tombolBerhentiId).disabled = true;
+  });
+}
+function berhentiScan() {
+  ['btnBerhentiScanInput', 'btnBerhentiScanCek'].forEach(function (id) {
+    var b = $(id); if (b) b.disabled = true;
+  });
+  if (!state.scanner) return Promise.resolve();
+  var s = state.scanner;
+  state.scanner = null;
+  return s.stop().catch(function () {}).then(function () {
+    try { s.clear(); } catch (e) {}
+  });
+}
+
+/* ================= Input barang ================= */
+function cekKode(kodeMentah) {
+  var kode = normalisasiKode(kodeMentah);
+  if (!kode) { toast('Kode tidak valid. Contoh: LABBio-0001', true); return; }
+  $('inputKode').value = kode;
+  memuat(true, 'Mengecek ' + kode + '…');
+  api('getItem', { kode: kode }).then(function (data) {
+    if (data.ditemukan && data.barang.status_data !== 'dihapus') {
+      $('infoKode').classList.remove('tersembunyi');
+      $('infoKode').innerHTML = '<b>' + esc(kode) + '</b> sudah terdata sebagai <b>' +
+        esc(data.barang.nama) + '</b> (' + esc(data.barang.kategori_nama) + ', ' +
+        esc(data.barang.lokasi_nama) + ').';
+      bukaFormBarang(kode, data.barang);
+    } else if (data.ditemukan) {
+      $('infoKode').classList.remove('tersembunyi');
+      $('infoKode').innerHTML = '<b>' + esc(kode) + '</b> pernah dipakai lalu dihapus (' +
+        esc(data.barang.alasan_hapus || 'tanpa alasan') + '). Kode tidak boleh dipakai ulang.';
+      $('formBarang').classList.add('tersembunyi');
+    } else {
+      $('infoKode').classList.remove('tersembunyi');
+      $('infoKode').innerHTML = '<b>' + esc(kode) + '</b> belum terdata. Silakan isi data barangnya.';
+      bukaFormBarang(kode, null);
+    }
+  }).catch(function (e) { toast(e.message, true); })
+    .finally(function () { memuat(false); });
+}
+function bukaFormBarang(kode, barang) {
+  state.kodeAktif = kode;
+  state.modeEdit = !!barang;
+  state.fotoBase64 = ''; state.fotoMime = '';
+  state.requestId = 'req-' + Date.now() + '-' + Math.random().toString(36).slice(2, 10);
+  $('judulInput').textContent = barang ? 'Edit Barang' : 'Input Barang';
+  $('kodeForm').textContent = kode;
+  $('formBarang').classList.remove('tersembunyi');
+  $('fFoto').value = '';
+  $('pratinjauFoto').classList.add('tersembunyi');
+  $('tandaFotoWajib').style.display = barang ? 'none' : '';
+  $('btnHapusBarang').classList.toggle('tersembunyi', !barang);
+
+  if (barang) {
+    $('fNama').value = barang.nama || '';
+    $('fKategori').value = barang.kategori_id || '';
+    $('fJumlah').value = barang.jumlah || 1;
+    $('fSatuan').value = barang.satuan || 'unit';
+    $('fLokasi').value = barang.lokasi_id || '';
+    $('fKondisi').value = barang.kondisi || 'Baik';
+    $('fMerek').value = barang.merek_model || '';
+    $('fSeriPabrik').value = barang.no_seri_pabrik || '';
+    $('fKedaluwarsa').value = (barang.tgl_kedaluwarsa || '').slice(0, 10);
+    $('fKeterangan').value = barang.keterangan || '';
+    if (barang.ada_foto) {
+      api('getPhoto', { kode: kode, thumbnail: true }).then(function (f) {
+        $('pratinjauFoto').src = 'data:' + f.mime + ';base64,' + f.base64;
+        $('pratinjauFoto').classList.remove('tersembunyi');
+      }).catch(function () {});
+    }
+  } else {
+    var draf = {};
+    try { draf = JSON.parse(localStorage.getItem('labbio_draf') || '{}'); } catch (e) {}
+    $('fNama').value = draf.nama || '';
+    if (draf.kategoriId) $('fKategori').value = draf.kategoriId;
+    $('fJumlah').value = draf.jumlah || 1;
+    $('fSatuan').value = draf.satuan || 'unit';
+    if (draf.lokasiId) $('fLokasi').value = draf.lokasiId;
+    $('fKondisi').value = draf.kondisi || 'Baik';
+    $('fMerek').value = draf.merekModel || '';
+    $('fSeriPabrik').value = draf.noSeriPabrik || '';
+    $('fKedaluwarsa').value = draf.tglKedaluwarsa || '';
+    $('fKeterangan').value = draf.keterangan || '';
+  }
+  $('formBarang').scrollIntoView({ behavior: 'smooth' });
+}
+function bacaForm() {
+  return {
+    kode: state.kodeAktif,
+    nama: $('fNama').value.trim(),
+    kategoriId: $('fKategori').value,
+    jumlah: Number($('fJumlah').value),
+    satuan: $('fSatuan').value,
+    lokasiId: $('fLokasi').value,
+    kondisi: $('fKondisi').value,
+    merekModel: $('fMerek').value.trim(),
+    noSeriPabrik: $('fSeriPabrik').value.trim(),
+    tglKedaluwarsa: $('fKedaluwarsa').value,
+    keterangan: $('fKeterangan').value.trim(),
+    fotoBase64: state.fotoBase64,
+    fotoMime: state.fotoMime,
+    requestId: state.requestId
+  };
+}
+function simpanDraf() {
+  if (state.modeEdit) return;
+  var d = bacaForm();
+  delete d.fotoBase64; delete d.requestId; delete d.kode;
+  localStorage.setItem('labbio_draf', JSON.stringify(d));
+}
+function simpanBarang(laluScanLagi) {
+  var data = bacaForm();
+  if (!data.nama) { toast('Nama barang wajib diisi.', true); return; }
+  if (!state.modeEdit && !data.fotoBase64) { toast('Foto barang wajib diambil.', true); return; }
+  var kat = state.kategori.filter(function (k) { return k.kategori_id === data.kategoriId; })[0];
+  if (kat && /bahan kimia|reagen/i.test(kat.nama_kategori) && !data.tglKedaluwarsa) {
+    toast('Tanggal kedaluwarsa wajib untuk bahan kimia & reagen.', true); return;
+  }
+  // Ingat untuk tombol "Sama seperti sebelumnya"
+  localStorage.setItem('labbio_terakhir', JSON.stringify({
+    nama: data.nama, kategoriId: data.kategoriId, lokasiId: data.lokasiId, satuan: data.satuan
+  }));
+  memuat(true, 'Menyimpan ' + data.kode + '…');
+  api(state.modeEdit ? 'updateItem' : 'createItem', data).then(function () {
+    localStorage.removeItem('labbio_draf');
+    toast(data.kode + ' tersimpan: ' + data.nama);
+    $('formBarang').classList.add('tersembunyi');
+    $('infoKode').classList.add('tersembunyi');
+    $('inputKode').value = '';
+    state.kodeAktif = '';
+    muatBootstrap();
+    if (laluScanLagi) {
+      mulaiScan('areaScanInput', 'btnBerhentiScanInput', cekKode);
+    } else {
+      tampilView('viewDashboard');
+    }
+  }).catch(function (e) {
+    // Form dan requestId dipertahankan: tekan simpan lagi tidak membuat data ganda.
+    toast(e.message + ' Isianmu tidak hilang, coba simpan lagi.', true);
+  }).finally(function () { memuat(false); });
+}
+function kompresFoto(file) {
+  return new Promise(function (resolve, reject) {
+    var img = new Image();
+    var url = URL.createObjectURL(file);
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      var maks = 1600;
+      var skala = Math.min(1, maks / Math.max(img.width, img.height));
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.round(img.width * skala);
+      canvas.height = Math.round(img.height * skala);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      var dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+      resolve({ base64: dataUrl.split(',')[1], mime: 'image/jpeg', dataUrl: dataUrl });
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Foto tidak bisa dibaca.')); };
+    img.src = url;
+  });
+}
+</script>
+<script>
+'use strict';
+/* ================= Daftar & detail barang ================= */
+function lencanaKondisi(barang) {
+  if (barang.status_keberadaan === 'Tidak ditemukan')
+    return '<span class="lencana hilang">Tidak ditemukan</span>';
+  var kelas = barang.kondisi === 'Baik' ? 'baik'
+    : barang.kondisi === 'Rusak' ? 'rusak' : 'perbaikan';
+  return '<span class="lencana ' + kelas + '">' + esc(barang.kondisi) + '</span>';
+}
+function muatDaftar(ulang) {
+  if (ulang) { state.daftarOffset = 0; $('daftarBarang').innerHTML = ''; }
+  memuat(true);
+  api('listItems', {
+    q: $('cariBarang').value.trim(),
+    kategoriId: $('filterKategori').value,
+    lokasiId: $('filterLokasi').value,
+    kondisi: $('filterKondisi').value,
+    statusKeberadaan: $('filterStatus').value,
+    limit: 50, offset: state.daftarOffset
+  }).then(function (data) {
+    state.daftarTotal = data.total;
+    state.daftarOffset += data.barang.length;
+    $('infoDaftar').textContent = data.total + ' barang ditemukan' +
+      (data.total > state.daftarOffset ? ', menampilkan ' + state.daftarOffset : '');
+    var html = data.barang.map(function (b) {
+      return '<div class="barang" data-kode="' + esc(b.kode) + '">' +
+        '<div class="info"><div class="nama">' + esc(b.nama) + '</div>' +
+        '<div class="meta">' + esc(b.kode) + ' · ' + esc(b.kategori_nama) + ' · ' +
+        esc(b.lokasi_nama) + ' · ' + esc(b.jumlah) + ' ' + esc(b.satuan) + '</div></div>' +
+        lencanaKondisi(b) + '</div>';
+    }).join('');
+    if (ulang && !data.barang.length)
+      html = '<p>Belum ada barang yang cocok. Input barang pertama lewat menu Input Barang.</p>';
+    $('daftarBarang').insertAdjacentHTML('beforeend', html);
+    Array.prototype.forEach.call($('daftarBarang').querySelectorAll('.barang'), function (el) {
+      el.onclick = function () { bukaDetail(el.getAttribute('data-kode')); };
+    });
+    $('btnMuatLagi').classList.toggle('tersembunyi', state.daftarOffset >= data.total);
+  }).catch(function (e) { toast(e.message, true); })
+    .finally(function () { memuat(false); });
+}
+function bukaDetail(kode) {
+  memuat(true);
+  api('getItem', { kode: kode }).then(function (data) {
+    if (!data.ditemukan) { toast('Barang tidak ditemukan.', true); return; }
+    var b = data.barang;
+    state.detailAktif = b;
+    $('detailNama').textContent = b.nama;
+    $('detailKode').textContent = b.kode;
+    var baris = [
+      ['Kategori', b.kategori_nama], ['Jumlah', b.jumlah + ' ' + b.satuan],
+      ['Lokasi', b.lokasi_nama], ['Kondisi', b.kondisi],
+      ['Status', b.status_keberadaan], ['Merek / model', b.merek_model],
+      ['Nomor seri pabrik', b.no_seri_pabrik],
+      ['Tanggal kedaluwarsa', b.tgl_kedaluwarsa ? tanggalTampil(b.tgl_kedaluwarsa) : ''],
+      ['Terakhir dicek', b.tgl_cek_terakhir ? tanggalTampil(b.tgl_cek_terakhir) : 'Belum pernah'],
+      ['Tanggal input', tanggalTampil(b.tgl_input)], ['Keterangan', b.keterangan]
+    ];
+    $('detailTabel').innerHTML = baris.filter(function (r) { return r[1] !== '' && r[1] != null; })
+      .map(function (r) {
+        return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>';
+      }).join('');
+    $('detailFoto').classList.add('tersembunyi');
+    $('overlayDetail').classList.add('buka');
+    if (b.ada_foto) {
+      api('getPhoto', { kode: kode, thumbnail: false }).then(function (f) {
+        $('detailFoto').src = 'data:' + f.mime + ';base64,' + f.base64;
+        $('detailFoto').classList.remove('tersembunyi');
+      }).catch(function () {});
+    }
+  }).catch(function (e) { toast(e.message, true); })
+    .finally(function () { memuat(false); });
+}
+
+/* ================= Generate QR & PDF label ================= */
+function tataLetakLabel(ukuran) {
+  var bagian = ukuran.split('x').map(Number);
+  var w = bagian[0], h = bagian[1], margin = 10, gap = 3;
+  var kolom = Math.max(1, Math.floor((210 - margin * 2 + gap) / (w + gap)));
+  var baris = Math.max(1, Math.floor((297 - margin * 2 + gap) / (h + gap)));
+  return { w: w, h: h, margin: margin, gap: gap, kolom: kolom, perHalaman: kolom * baris };
+}
+function segarkanRingkasanGenerate() {
+  var jumlah = Number($('genJumlah').value);
+  var t = tataLetakLabel($('genUkuran').value);
+  var berikutnya = state.statistik ? state.statistik.kodeBerikutnya : formatKode(1);
+  var mulai = parseInt(String(berikutnya).match(/(\d+)$/)[1], 10);
+  if (!jumlah || jumlah < 1 || jumlah > 1000) {
+    $('ringkasanGenerate').innerHTML = 'Jumlah harus 1 sampai 1000.';
+    $('btnBuatPdf').disabled = true;
+    return;
+  }
+  $('btnBuatPdf').disabled = false;
+  $('ringkasanGenerate').innerHTML =
+    'Rentang kode: <b>' + formatKode(mulai) + '</b> sampai <b>' + formatKode(mulai + jumlah - 1) + '</b><br>' +
+    jumlah + ' label ukuran ' + (t.w / 10) + ' × ' + (t.h / 10) + ' cm di kertas A4<br>' +
+    t.perHalaman + ' label per halaman · total <b>' + Math.ceil(jumlah / t.perHalaman) + ' halaman</b>';
+}
+function qrDataUrl(teks) {
+  var wadah = document.createElement('div');
+  wadah.style.position = 'fixed';
+  wadah.style.left = '-9999px';
+  document.body.appendChild(wadah);
+  new QRCode(wadah, { text: teks, width: 320, height: 320, correctLevel: QRCode.CorrectLevel.M });
+  var canvas = wadah.querySelector('canvas');
+  var img = wadah.querySelector('img');
+  var url = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+  wadah.remove();
+  return url;
+}
+function buatPdfLabel(nomorMulai, jumlah, ukuran) {
+  var jsPDF = window.jspdf.jsPDF;
+  var doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  var t = tataLetakLabel(ukuran);
+  for (var i = 0; i < jumlah; i++) {
+    var posisi = i % t.perHalaman;
+    if (i > 0 && posisi === 0) doc.addPage();
+    var kolom = posisi % t.kolom;
+    var baris = Math.floor(posisi / t.kolom);
+    var x = t.margin + kolom * (t.w + t.gap);
+    var y = t.margin + baris * (t.h + t.gap);
+    var kode = formatKode(nomorMulai + i);
+
+    doc.setDrawColor(170, 190, 185);
+    doc.setLineWidth(0.2);
+    doc.roundedRect(x, y, t.w, t.h, 1.5, 1.5, 'S');
+
+    var qrUkuran = t.h - 7.5;
+    doc.addImage(qrDataUrl(kode), 'PNG', x + 1.2, y + 1.2, qrUkuran, qrUkuran);
+
+    var tx = x + qrUkuran + 3;
+    doc.setTextColor(15, 90, 90);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(t.h <= 20 ? 7 : 8.5);
+    doc.text('LAB', tx, y + t.h * 0.30);
+    doc.text('BIOLOGI', tx, y + t.h * 0.30 + (t.h <= 20 ? 3.2 : 4));
+
+    doc.setTextColor(10, 30, 28);
+    doc.setFontSize(t.h <= 20 ? 10.5 : 13);
+    var lebarKode = doc.getTextWidth(kode);
+    doc.text(kode, x + (t.w - lebarKode) / 2, y + t.h - 2.2);
+  }
+  return doc;
+}
+function generateQr() {
+  var jumlah = Number($('genJumlah').value);
+  var ukuran = $('genUkuran').value;
+  $('btnBuatPdf').disabled = true;
+  memuat(true, 'Memesan rentang kode…');
+  api('reserveLabels', { jumlah: jumlah, ukuranLabel: ukuran }).then(function (data) {
+    memuat(true, 'Membuat PDF ' + jumlah + ' label…');
+    return new Promise(function (resolve) { setTimeout(resolve, 50); }).then(function () {
+      var doc = buatPdfLabel(data.nomorMulai, jumlah, ukuran);
+      doc.save('stiker-' + data.rentang.kode_awal + '-sd-' + data.rentang.kode_akhir + '.pdf');
+      $('overlayGenerate').classList.remove('buka');
+      toast('PDF ' + data.rentang.kode_awal + ' s/d ' + data.rentang.kode_akhir + ' terunduh.');
+      muatBootstrap();
+    });
+  }).catch(function (e) { toast(e.message, true); })
+    .finally(function () { memuat(false); $('btnBuatPdf').disabled = false; });
+}
+function unduhUlangRentang(rentang) {
+  memuat(true, 'Membuat ulang PDF…');
+  setTimeout(function () {
+    try {
+      var doc = buatPdfLabel(rentang.nomorMulai, Number(rentang.jumlah), rentang.ukuran_label);
+      doc.save('stiker-' + rentang.kode_awal + '-sd-' + rentang.kode_akhir + '.pdf');
+      toast('PDF rentang yang sama terunduh ulang.');
+    } catch (e) { toast('PDF gagal dibuat: ' + e.message, true); }
+    memuat(false);
+  }, 50);
+}
+function muatRentangLabel() {
+  api('listLabelRanges').then(function (data) {
+    if (!data.rentang.length) {
+      $('daftarRentangLabel').innerHTML = '<p>Belum pernah generate label.</p>';
+      return;
+    }
+    $('daftarRentangLabel').innerHTML = data.rentang.map(function (r, i) {
+      return '<div class="barang"><div class="info"><div class="nama">' +
+        esc(r.kode_awal) + ' s/d ' + esc(r.kode_akhir) + '</div>' +
+        '<div class="meta">' + esc(r.jumlah) + ' label ' + esc(r.ukuran_label.replace('x', ' × ')) +
+        ' mm · ' + tanggalTampil(r.waktu) + '</div></div>' +
+        '<button class="kedua kecil" data-rentang="' + i + '">Unduh Ulang</button></div>';
+    }).join('');
+    Array.prototype.forEach.call(
+      $('daftarRentangLabel').querySelectorAll('[data-rentang]'), function (btn) {
+        btn.onclick = function () {
+          unduhUlangRentang(data.rentang[Number(btn.getAttribute('data-rentang'))]);
+        };
+      });
+  }).catch(function (e) { toast(e.message, true); });
+}
+</script>
+<script>
+'use strict';
+/* ================= Cek barang ================= */
+function mulaiSesiCek() {
+  memuat(true, 'Membuat sesi cek…');
+  api('startCheck', { lokasiId: $('cekLokasi').value }).then(function (data) {
+    state.sesiCek = data;
+    $('kartuMulaiCek').classList.add('tersembunyi');
+    $('kartuSesiCek').classList.remove('tersembunyi');
+    $('ringkasanCek').classList.add('tersembunyi');
+    gambarSesiCek();
+    toast('Sesi cek dimulai: ' + data.progres.total + ' barang target.');
+  }).catch(function (e) { toast(e.message, true); })
+    .finally(function () { memuat(false); });
+}
+function gambarSesiCek() {
+  var s = state.sesiCek;
+  if (!s) return;
+  $('judulSesiCek').textContent = 'Sesi Cek — ' + s.sesi.cakupan;
+  $('infoProgresCek').innerHTML = '<b>' + s.progres.sudahDicek + ' dari ' + s.progres.total +
+    '</b> sudah dicek · Baik ' + s.ringkasan.baik + ' · Rusak ' + s.ringkasan.rusak +
+    ' · Perlu perbaikan ' + s.ringkasan.perluPerbaikan +
+    ' · Tidak ditemukan ' + s.ringkasan.tidakDitemukan;
+  $('progresCek').style.width =
+    (s.progres.total ? Math.round(s.progres.sudahDicek / s.progres.total * 100) : 100) + '%';
+  var belum = s.items.filter(function (i) { return !i.hasil; });
+  $('daftarBelumCek').innerHTML = belum.length ? belum.map(function (i) {
+    return '<div class="barang" data-cek="' + esc(i.kode) + '"><div class="info">' +
+      '<div class="nama">' + esc(i.barang ? i.barang.nama : i.kode) + '</div>' +
+      '<div class="meta">' + esc(i.kode) + ' · ' +
+      esc(i.barang ? i.barang.lokasi_nama : '') + '</div></div></div>';
+  }).join('') : '<p>Semua barang target sudah dicek. 🎉</p>';
+  Array.prototype.forEach.call($('daftarBelumCek').querySelectorAll('[data-cek]'), function (el) {
+    el.onclick = function () { pilihBarangCek(el.getAttribute('data-cek')); };
+  });
+}
+function pilihBarangCek(kodeMentah) {
+  if (!state.sesiCek) return;
+  var kode = normalisasiKode(kodeMentah);
+  var item = state.sesiCek.items.filter(function (i) { return i.kode === kode; })[0];
+  if (!item) {
+    toast('Kode ' + (kode || kodeMentah) + ' tidak termasuk target sesi cek ini.', true);
+    return;
+  }
+  state.kodeCekAktif = kode;
+  $('panelHasilCek').classList.remove('tersembunyi');
+  $('infoBarangCek').innerHTML = '<b>' + esc(kode) + '</b> — ' +
+    esc(item.barang ? item.barang.nama : '') + '<br>' +
+    esc(item.barang ? item.barang.kategori_nama + ' · ' + item.barang.lokasi_nama : '') +
+    (item.hasil ? '<br>Sudah dicek: <b>' + esc(item.hasil) + '</b>. Memilih lagi akan mengubah hasilnya.' : '');
+  $('panelHasilCek').scrollIntoView({ behavior: 'smooth' });
+}
+function catatHasilCek(hasil) {
+  if (!state.sesiCek || !state.kodeCekAktif) return;
+  memuat(true, 'Menyimpan hasil cek…');
+  api('recordCheck', {
+    sesiId: state.sesiCek.sesi.sesi_id, kode: state.kodeCekAktif, hasil: hasil
+  }).then(function (data) {
+    state.sesiCek = data;
+    toast(state.kodeCekAktif + ': ' + hasil);
+    state.kodeCekAktif = '';
+    $('panelHasilCek').classList.add('tersembunyi');
+    $('cekKodeManual').value = '';
+    $('hasilCariCek').innerHTML = '';
+    gambarSesiCek();
+  }).catch(function (e) { toast(e.message, true); })
+    .finally(function () { memuat(false); });
+}
+function selesaiSesiCek() {
+  if (!state.sesiCek) return;
+  var belum = state.sesiCek.ringkasan.belumDicek;
+  var sisaTidakDitemukan = false;
+  if (belum > 0) {
+    sisaTidakDitemukan = confirm(
+      'Masih ada ' + belum + ' barang belum dicek.\n\n' +
+      'Klik OK bila barang-barang itu benar-benar TIDAK DITEMUKAN.\n' +
+      'Klik Batal bila hanya belum sempat dicek (statusnya tidak diubah).');
+  }
+  memuat(true, 'Menutup sesi cek…');
+  api('finishCheck', {
+    sesiId: state.sesiCek.sesi.sesi_id,
+    sisaSebagaiTidakDitemukan: sisaTidakDitemukan
+  }).then(function (data) {
+    state.sesiCek = data;
+    gambarSesiCek();
+    var r = data.ringkasan;
+    $('ringkasanCek').classList.remove('tersembunyi');
+    $('ringkasanCek').innerHTML = '<b>Ringkasan sesi selesai</b><br>' +
+      'Baik: ' + r.baik + '<br>Rusak: ' + r.rusak +
+      '<br>Perlu perbaikan: ' + r.perluPerbaikan +
+      '<br>Tidak ditemukan: ' + r.tidakDitemukan +
+      '<br>Belum dicek: ' + r.belumDicek;
+    $('ringkasanCek').scrollIntoView({ behavior: 'smooth' });
+    muatBootstrap();
+  }).catch(function (e) { toast(e.message, true); })
+    .finally(function () { memuat(false); });
+}
+
+/* ================= Export Excel ================= */
+function exportExcel() {
+  var sertakanFoto = $('exportFoto').checked;
+  memuat(true, 'Mengambil data barang…');
+  $('infoExport').classList.remove('tersembunyi');
+  api('exportData', {
+    kategoriId: $('exportKategori').value,
+    lokasiId: $('exportLokasi').value
+  }).then(function (data) {
+    if (!data.barang.length) throw new Error('Tidak ada barang untuk diexport.');
+    if (sertakanFoto && data.barang.length > 300 &&
+        !confirm('Export ' + data.barang.length + ' barang dengan foto bisa lama. Lanjutkan?')) {
+      throw new Error('Export dibatalkan.');
+    }
+    var wb = new ExcelJS.Workbook();
+    var ws = wb.addWorksheet('Inventaris Lab Biologi');
+    ws.columns = [
+      { header: 'Foto', key: 'foto', width: 16 },
+      { header: 'Kode', key: 'kode', width: 15 },
+      { header: 'Nama Barang', key: 'nama', width: 34 },
+      { header: 'Kategori', key: 'kategori', width: 24 },
+      { header: 'Jumlah', key: 'jumlah', width: 10 },
+      { header: 'Satuan', key: 'satuan', width: 10 },
+      { header: 'Lokasi', key: 'lokasi', width: 24 },
+      { header: 'Kondisi', key: 'kondisi', width: 16 },
+      { header: 'Status', key: 'status', width: 16 },
+      { header: 'Merek / Model', key: 'merek', width: 20 },
+      { header: 'No. Seri Pabrik', key: 'seri', width: 18 },
+      { header: 'Kedaluwarsa', key: 'kedaluwarsa', width: 14 },
+      { header: 'Terakhir Dicek', key: 'cek', width: 16 },
+      { header: 'Keterangan', key: 'keterangan', width: 30 }
+    ];
+    ws.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    ws.getRow(1).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0F4C4C' } };
+    ws.freezePanes = 'A2';
+    data.barang.forEach(function (b) {
+      var row = ws.addRow({
+        kode: b.kode, nama: b.nama, kategori: b.kategori_nama,
+        jumlah: b.jumlah, satuan: b.satuan, lokasi: b.lokasi_nama,
+        kondisi: b.kondisi, status: b.status_keberadaan,
+        merek: b.merek_model, seri: b.no_seri_pabrik,
+        kedaluwarsa: b.tgl_kedaluwarsa || '',
+        cek: b.tgl_cek_terakhir ? tanggalTampil(b.tgl_cek_terakhir) : '',
+        keterangan: b.keterangan
+      });
+      row.height = sertakanFoto ? 54 : 18;
+      row.alignment = { vertical: 'middle', wrapText: true };
+    });
+
+    var rantai = Promise.resolve();
+    if (sertakanFoto) {
+      data.barang.forEach(function (b, i) {
+        if (!b.ada_foto) return;
+        rantai = rantai.then(function () {
+          $('infoExport').textContent = 'Mengambil foto ' + (i + 1) + ' dari ' + data.barang.length + '…';
+          memuat(true, 'Mengambil foto ' + (i + 1) + '/' + data.barang.length + '…');
+          return api('getPhoto', { kode: b.kode, thumbnail: true }).then(function (f) {
+            var imgId = wb.addImage({
+              base64: 'data:' + f.mime + ';base64,' + f.base64,
+              extension: f.mime === 'image/png' ? 'png' : 'jpeg'
+            });
+            ws.addImage(imgId, {
+              tl: { col: 0, row: i + 1 }, ext: { width: 72, height: 72 }
+            });
+          }).catch(function () { /* foto gagal: baris tetap diexport tanpa foto */ });
+        });
+      });
+    }
+    return rantai.then(function () { return wb.xlsx.writeBuffer(); }).then(function (buffer) {
+      var blob = new Blob([buffer], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'inventaris-lab-biologi-' + new Date().toISOString().slice(0, 10) + '.xlsx';
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
+      $('infoExport').textContent = 'Export selesai: ' + data.barang.length + ' barang.';
+      toast('Excel terunduh: ' + data.barang.length + ' barang.');
+    });
+  }).catch(function (e) {
+    $('infoExport').textContent = e.message;
+    toast(e.message, true);
+  }).finally(function () { memuat(false); });
+}
+
+/* ================= Kelola kategori & lokasi ================= */
+function tambahKategori() {
+  var nama = $('kategoriBaru').value.trim();
+  if (!nama) { toast('Nama kategori belum diisi.', true); return; }
+  api('addCategory', { nama: nama }).then(function (data) {
+    toast(data.sudahAda ? 'Kategori sudah ada.' : 'Kategori ditambahkan: ' + nama);
+    $('kategoriBaru').value = '';
+    return muatBootstrap();
+  }).catch(function (e) { toast(e.message, true); });
+}
+function tambahLokasi() {
+  var lemari = $('lokasiLemari').value.trim();
+  var rak = $('lokasiRak').value.trim();
+  if (!lemari && !rak) { toast('Isi minimal lemari atau rak.', true); return; }
+  api('addLocation', { ruangan: 'Lab Biologi', lemari: lemari, rak: rak }).then(function (data) {
+    toast(data.sudahAda ? 'Lokasi sudah ada.' : 'Lokasi ditambahkan: ' + data.lokasi.nama_tampil);
+    $('lokasiLemari').value = ''; $('lokasiRak').value = '';
+    return muatBootstrap();
+  }).catch(function (e) { toast(e.message, true); });
+}
+
+/* ================= Event ================= */
+document.addEventListener('DOMContentLoaded', function () {
+  $('btnLogin').addEventListener('click', login);
+  $('inputPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+  $('btnKeluar').addEventListener('click', function () { keluar(false); });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ke]'), function (el) {
+    el.addEventListener('click', function () { tampilView(el.getAttribute('data-ke')); });
+  });
+
+  // Input barang
+  $('btnScanInput').addEventListener('click', function () {
+    mulaiScan('areaScanInput', 'btnBerhentiScanInput', cekKode);
+  });
+  $('btnBerhentiScanInput').addEventListener('click', berhentiScan);
+  $('btnCekKode').addEventListener('click', function () { cekKode($('inputKode').value); });
+  $('inputKode').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); cekKode($('inputKode').value); }
+  });
+  $('formBarang').addEventListener('submit', function (e) {
+    e.preventDefault(); simpanBarang(true);
+  });
+  $('btnSimpanKembali').addEventListener('click', function () { simpanBarang(false); });
+  $('formBarang').addEventListener('input', simpanDraf);
+  $('fFoto').addEventListener('change', function () {
+    var file = $('fFoto').files[0];
+    if (!file) return;
+    kompresFoto(file).then(function (hasil) {
+      state.fotoBase64 = hasil.base64;
+      state.fotoMime = hasil.mime;
+      $('pratinjauFoto').src = hasil.dataUrl;
+      $('pratinjauFoto').classList.remove('tersembunyi');
+    }).catch(function (e) { toast(e.message, true); });
+  });
+  $('btnSamaSebelumnya').addEventListener('click', function () {
+    var terakhir = null;
+    try { terakhir = JSON.parse(localStorage.getItem('labbio_terakhir') || 'null'); } catch (e) {}
+    if (!terakhir) { toast('Belum ada input sebelumnya di HP ini.', true); return; }
+    $('fNama').value = terakhir.nama || '';
+    if (terakhir.kategoriId) $('fKategori').value = terakhir.kategoriId;
+    if (terakhir.lokasiId) $('fLokasi').value = terakhir.lokasiId;
+    $('fSatuan').value = terakhir.satuan || 'unit';
+    $('fJumlah').value = 1;
+    simpanDraf();
+    toast('Nama, kategori, lokasi, dan satuan disalin. Periksa lagi sebelum simpan.');
+  });
+  $('btnHapusBarang').addEventListener('click', function () {
+    var alasan = prompt('Alasan menghapus ' + state.kodeAktif + ' (wajib):');
+    if (!alasan || !alasan.trim()) return;
+    api('deleteItem', { kode: state.kodeAktif, alasan: alasan.trim() }).then(function () {
+      toast(state.kodeAktif + ' dihapus. Kodenya tidak akan dipakai ulang.');
+      tampilView('viewDashboard');
+    }).catch(function (e) { toast(e.message, true); });
+  });
+
+  // Daftar
+  var timerCari = null;
+  $('cariBarang').addEventListener('input', function () {
+    clearTimeout(timerCari);
+    timerCari = setTimeout(function () { muatDaftar(true); }, 450);
+  });
+  ['filterKategori', 'filterLokasi', 'filterKondisi', 'filterStatus'].forEach(function (id) {
+    $(id).addEventListener('change', function () { muatDaftar(true); });
+  });
+  $('btnMuatLagi').addEventListener('click', function () { muatDaftar(false); });
+  $('btnTutupDetail').addEventListener('click', function () {
+    $('overlayDetail').classList.remove('buka');
+  });
+  $('btnEditDetail').addEventListener('click', function () {
+    if (!state.detailAktif) return;
+    $('overlayDetail').classList.remove('buka');
+    tampilView('viewInput');
+    $('inputKode').value = state.detailAktif.kode;
+    cekKode(state.detailAktif.kode);
+  });
+  $('btnCetakUlang').addEventListener('click', function () {
+    if (!state.detailAktif) return;
+    var nomor = parseInt(state.detailAktif.kode.match(/(\d+)$/)[1], 10);
+    var doc = buatPdfLabel(nomor, 1, '40x30');
+    doc.save('label-' + state.detailAktif.kode + '.pdf');
+    toast('Label ' + state.detailAktif.kode + ' terunduh.');
+  });
+
+  // Generate QR
+  $('btnMenuGenerate').addEventListener('click', function () {
+    segarkanRingkasanGenerate();
+    $('overlayGenerate').classList.add('buka');
+  });
+  $('btnBatalGenerate').addEventListener('click', function () {
+    $('overlayGenerate').classList.remove('buka');
+  });
+  $('genJumlah').addEventListener('input', segarkanRingkasanGenerate);
+  $('genUkuran').addEventListener('change', segarkanRingkasanGenerate);
+  $('btnBuatPdf').addEventListener('click', generateQr);
+
+  // Cek barang
+  $('btnMulaiCek').addEventListener('click', mulaiSesiCek);
+  $('btnScanCek').addEventListener('click', function () {
+    mulaiScan('areaScanCek', 'btnBerhentiScanCek', pilihBarangCek);
+  });
+  $('btnBerhentiScanCek').addEventListener('click', berhentiScan);
+  $('cekKodeManual').addEventListener('input', function () {
+    var q = $('cekKodeManual').value.trim().toLowerCase();
+    if (!state.sesiCek || q.length < 2) { $('hasilCariCek').innerHTML = ''; return; }
+    var kode = normalisasiKode(q);
+    if (kode) { pilihBarangCek(kode); return; }
+    var cocok = state.sesiCek.items.filter(function (i) {
+      return i.barang && i.barang.nama.toLowerCase().indexOf(q) !== -1;
+    }).slice(0, 8);
+    $('hasilCariCek').innerHTML = cocok.map(function (i) {
+      return '<div class="barang" data-cari-cek="' + esc(i.kode) + '"><div class="info">' +
+        '<div class="nama">' + esc(i.barang.nama) + '</div>' +
+        '<div class="meta">' + esc(i.kode) + '</div></div></div>';
+    }).join('');
+    Array.prototype.forEach.call($('hasilCariCek').querySelectorAll('[data-cari-cek]'), function (el) {
+      el.onclick = function () { pilihBarangCek(el.getAttribute('data-cari-cek')); };
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-hasil]'), function (btn) {
+    btn.addEventListener('click', function () { catatHasilCek(btn.getAttribute('data-hasil')); });
+  });
+  $('btnSelesaiCek').addEventListener('click', selesaiSesiCek);
+
+  // Export & kelola
+  $('btnExport').addEventListener('click', exportExcel);
+  $('btnTambahKategori').addEventListener('click', tambahKategori);
+  $('btnTambahLokasi').addEventListener('click', tambahLokasi);
+
+  // Tutup modal dengan klik latar
+  ['overlayGenerate', 'overlayDetail'].forEach(function (id) {
+    $(id).addEventListener('click', function (e) {
+      if (e.target === $(id)) $(id).classList.remove('buka');
+    });
+  });
+
+  if (state.token) masukAplikasi();
+});
+</script>
+</body>
+</html>
